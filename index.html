@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Online Assignment Submission System</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f0f2f5; margin: 0; padding: 0; }
+        .container { width: 400px; margin: 50px auto; background: #fff; padding: 30px; border-radius: 10px; box-shadow: 0 0 15px rgba(0,0,0,0.2); }
+        h1 { text-align: center; color: #333; }
+        input, button { width: 100%; padding: 10px; margin: 10px 0; font-size: 16px; border-radius: 5px; border: 1px solid #ccc; }
+        button { cursor: pointer; background-color: #007bff; color: #fff; border: none; }
+        button:hover { background-color: #0056b3; }
+        #dashboard, #uploadSection, #statement { display: none; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        #resultsList { max-height: 150px; overflow-y: auto; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div id="loginPage" class="container">
+    <h1>Login</h1>
+    <input type="text" id="loginUsername" placeholder="Username">
+    <input type="password" id="loginPassword" placeholder="Password">
+    <button onclick="login()">Login</button>
+    <p style="text-align:center;">Or <a href="#" onclick="showRegistration()">Register</a></p>
+</div>
+
+<div id="registerPage" class="container">
+    <h1>Register</h1>
+    <input type="text" id="regName" placeholder="Full Name">
+    <input type="email" id="regEmail" placeholder="Email">
+    <input type="text" id="regUsername" placeholder="Username">
+    <input type="password" id="regPassword" placeholder="Password">
+    <button onclick="register()">Register</button>
+    <p style="text-align:center;">Or <a href="#" onclick="showLogin()">Login</a></p>
+</div>
+
+<div id="dashboard" class="container">
+    <h1>User Dashboard</h1>
+    <button onclick="uploadSingle()">Upload Single Assignment</button>
+    <button onclick="uploadMultiple()">Upload Multiple Assignments</button>
+    <div id="resultsList"></div>
+    <button onclick="showStatement()">View Generated CSV/Statement</button>
+</div>
+
+<div id="statement" class="container">
+    <h1>Assignment Statement</h1>
+    <table>
+        <thead>
+            <tr>
+                <th>Assignment Text</th>
+                <th>Predicted Topic</th>
+            </tr>
+        </thead>
+        <tbody id="statementBody">
+            <!-- Populated dynamically -->
+        </tbody>
+    </table>
+    <button onclick="backToDashboard()">Back to Dashboard</button>
+</div>
+
+<script>
+    // Sample dataset
+    const assignments = [
+        { text: "Machine Learning basics and supervised learning", topic: "ML" },
+        { text: "Introduction to Python programming", topic: "Python" },
+        { text: "Deep Learning and neural networks", topic: "DL" },
+        { text: "Data structures in C++", topic: "C++" },
+        { text: "AI applications in healthcare", topic: "AI" }
+    ];
+
+    const uploadedAssignments = [];
+
+    function showRegistration() {
+        document.getElementById('loginPage').style.display = 'none';
+        document.getElementById('registerPage').style.display = 'block';
+    }
+
+    function showLogin() {
+        document.getElementById('registerPage').style.display = 'none';
+        document.getElementById('loginPage').style.display = 'block';
+    }
+
+    function login() {
+        // Mock login (no real authentication)
+        alert("Login successful!");
+        document.getElementById('loginPage').style.display = 'none';
+        document.getElementById('dashboard').style.display = 'block';
+    }
+
+    function register() {
+        alert("Registration successful!");
+        showLogin();
+    }
+
+    function predictTopic(text) {
+        const lower = text.toLowerCase();
+        for (let item of assignments) {
+            if (item.text.toLowerCase().includes(lower) || lower.includes(item.text.toLowerCase())) {
+                return item.topic;
+            }
+        }
+        return "Unknown";
+    }
+
+    function uploadSingle() {
+        const text = prompt("Enter single assignment text:");
+        if (text) {
+            const topic = predictTopic(text);
+            uploadedAssignments.push({ text, topic });
+            const div = document.getElementById('resultsList');
+            const p = document.createElement('p');
+            p.textContent = text + " -> " + topic;
+            div.appendChild(p);
+            alert("Predicted Topic: " + topic);
+        }
+    }
+
+    function uploadMultiple() {
+        const lines = prompt("Enter multiple assignments (one per line):");
+        if (lines) {
+            const arr = lines.split("\n");
+            const div = document.getElementById('resultsList');
+            arr.forEach(line => {
+                if (line.trim() !== "") {
+                    const topic = predictTopic(line);
+                    uploadedAssignments.push({ text: line, topic });
+                    const p = document.createElement('p');
+                    p.textContent = line + " -> " + topic;
+                    div.appendChild(p);
+                }
+            });
+            alert("All assignments uploaded!");
+        }
+    }
+
+    function showStatement() {
+        document.getElementById('dashboard').style.display = 'none';
+        document.getElementById('statement').style.display = 'block';
+        const tbody = document.getElementById('statementBody');
+        tbody.innerHTML = "";
+        uploadedAssignments.forEach(item => {
+            const tr = document.createElement('tr');
+            const td1 = document.createElement('td');
+            td1.textContent = item.text;
+            const td2 = document.createElement('td');
+            td2.textContent = item.topic;
+            tr.appendChild(td1);
+            tr.appendChild(td2);
+            tbody.appendChild(tr);
+        });
+    }
+
+    function backToDashboard() {
+        document.getElementById('statement').style.display = 'none';
+        document.getElementById('dashboard').style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
